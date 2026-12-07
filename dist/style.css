@@ -121,7 +121,7 @@ kbd { font: inherit; font-weight: 820; border: 1px solid #5c7258; border-bottom-
 main.shell { padding-bottom: 26px; }
 main:fullscreen { overflow: auto; width: 100%; max-width: none; padding: 0 max(16px,calc((100vw - 1390px) / 2)) 15px; background: #122420; }
 main:fullscreen .stage { height: max(460px,calc(100vh - 145px)); }
-dialog { border: 1px solid #526c56; border-radius: 17px; padding: 22px; width: min(520px,calc(100% - 27px)); max-height: 90vh; overflow: auto; color: var(--paper); background: #1c352d; box-shadow: 0 24px 90px #06100e9e; }
+dialog { border: 1px solid #526c56; border-radius: 17px; padding: 22px; width: min(520px,calc(100% - 16px)); max-height: min(90dvh,90vh); overflow: auto; overscroll-behavior: contain; color: var(--paper); background: #1c352d; box-shadow: 0 24px 90px #06100e9e; }
 dialog::backdrop { background: #081511bd; backdrop-filter: blur(6px); }
 .dialog-heading { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 18px; }
 .dialog-heading p { margin: 0; color: #bdcdb2; line-height: 1.45; }
@@ -211,11 +211,12 @@ select { color: var(--paper); border: 1px solid #587460; background: #173126; bo
 dialog input,dialog textarea{width:100%;min-width:0;padding:7px 8px;border:1px solid #587460;border-radius:7px;background:#173126;color:#fff4d9;font:inherit}
 .room-form{border-bottom:1px solid #496657;padding:10px 0}
 .room-form label:has(input){max-width:132px}
+.room-form label:has(#room-board-code){max-width:none;flex:1 1 220px}
 .room-form .roll-button{width:auto;padding:0 12px}
 #room-number{letter-spacing:.16em;color:#ffd893}
 #room-seats{padding-left:22px}
 .game-actions{flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:540px){.builder-body{grid-template-columns:1fr}.setup-content{grid-template-columns:1fr 105px;gap:6px}#figure-preview{height:105px}.preview-actions{font-size:9px}.camera-hint{display:none}.game-actions .quiet{font-size:11px}}
+@media(max-width:540px){.builder-body{grid-template-columns:1fr}.builder-grid button{font-size:clamp(9px,2.5vw,12px)}.mode-options{grid-template-columns:repeat(2,1fr)}.room-form label:has(input){max-width:none;flex:1 1 140px}.room-form .roll-button{width:100%}.setup-content{grid-template-columns:1fr 105px;gap:6px}#figure-preview{height:105px}.preview-actions{font-size:9px}.camera-hint{display:none}.game-actions .quiet{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.tile-focus{animation:none}}
 @media(max-width:525px){.slot{grid-template-columns:repeat(2,minmax(0,1fr))}.slot>span{grid-column:1/-1}.slot select{min-width:0}.intro{flex-wrap:wrap}.game-actions{justify-content:flex-start}.panel-heading:has(#cinematic){gap:4px}}
 
@@ -290,7 +291,7 @@ dialog input,dialog textarea{width:100%;min-width:0;padding:7px 8px;border:1px s
 .board-toolbar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 12px; background:#152a25; }
 .board-toolbar .stage-meta, .board-toolbar .camera-tools { position:static; }
 .board-toolbar .stage-meta { max-width:none; border:0; background:transparent; padding:2px 3px; font-size:13px; }
-.board-toolbar .camera-tools { flex-shrink:0; }
+.board-toolbar .camera-tools { flex-shrink:1; flex-wrap:wrap; justify-content:flex-end; max-width:100%; }
 .board-toolbar .view-button { min-height:33px; }
 .turn-panel { border-color:color-mix(in srgb,var(--turn-color,#b99c63) 54%,#354944); }
 #turn-count { border-left:3px solid var(--turn-color,#b99c63); }
@@ -319,6 +320,8 @@ dialog input,dialog textarea{width:100%;min-width:0;padding:7px 8px;border:1px s
   .turn-panel { padding:8px 12px 12px; }
 }
 @media (max-width:450px) {
+  dialog { padding:15px; border-radius:14px; }
+  .dialog-heading h2 { font-size:23px; }
   .top-actions { gap:3px; }
   .top-actions .quiet { font-size:10.5px; min-height:30px; padding:4px 5px; }
   .brand { font-size:14px; }
@@ -327,6 +330,10 @@ dialog input,dialog textarea{width:100%;min-width:0;padding:7px 8px;border:1px s
   .sidebar { grid-template-columns:minmax(0,1fr); }
   .board-toolbar .view-button { padding:5px; font-size:11px; }
   .legend { font-size:11px; }
+}
+@media (max-width:380px) {
+  .turn-main h2 { font-size:1.25rem; }
+  [data-biome] #roll { font-size:18px; min-height:44px; }
 }
 @media (max-width:470px) and (max-height:670px) {
   .stage { height:clamp(225px,44svh,277px); }
