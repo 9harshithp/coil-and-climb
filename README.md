@@ -44,6 +44,12 @@ Coil & Climb brings a tabletop game into the browser with three 3D biomes, anima
 
 The project combines browser rendering, a shared rules engine, and server-validated multiplayer. The multiplayer build runs on Cloudflare Workers Free and stores room state in SQLite-backed Durable Objects.
 
+### ✨ Recent Additions
+- **2D Die & Smooth Zoom:** Crisp head-on 2D die face plus smooth mouse-wheel, pinch-to-zoom, and button zoom across all three biomes.
+- **Expressive Pawn Reactions:** Same-square turf fights (`⚔️ 💥 🥊`), ladder/snake opponent reactions (`😄` / `😢`), and a winner-kicks-loser throne capture finale (`👑`).
+- **Online Multiplayer Polish:** WebSocket `/ws` sync with HTTP fallback, host **Play again** rematch, 1-tap reaction bar (`😄 👏 😱 🥊 🔥`), live AFK bot countdown, and custom Board Builder rooms.
+- **Global Daily Trail Leaderboard & PWA:** SQLite-backed daily top scores (`/api/daily`), local win/match stats, and installable PWA (`manifest.json` + `sw.js`).
+
 ## 🌍 Biomes
 
 | Board | Environment | Route presentation |

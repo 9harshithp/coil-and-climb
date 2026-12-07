@@ -114,7 +114,7 @@ export function connectRooms({onUpdate,onLeave}) {
   function beginPolling() {
     clearInterval(timer);
     connectSocket();
-    timer=setInterval(()=>{if(room) actions('poll');},1200);
+    timer=setInterval(()=>{if(room) actions('poll');},550);
   }
   function leave() {
     epoch++;

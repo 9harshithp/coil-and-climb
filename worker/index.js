@@ -79,6 +79,33 @@ export default {
         headers:{'content-type':'application/json','cache-control':'no-store'},
       });
     }
+    if(url.pathname==='/ws'&&request.headers.get('Upgrade')?.toLowerCase()==='websocket') {
+      const origin=request.headers.get('Origin');
+      if(origin) {
+        try { if(new URL(origin).host!==url.host) return new Response('Forbidden',{status:403}); }
+        catch { return new Response('Forbidden',{status:403}); }
+      }
+      const pair=new WebSocketPair();
+      const [client,server]=Object.values(pair);
+      const storage=createRoomStorage(env.ROOMS);
+      server.accept();
+      server.addEventListener('message',async event=>{
+        let message;
+        try { message=JSON.parse(String(event.data)); } catch { return; }
+        if(!message||!Number.isSafeInteger(message.id)||!Number.isSafeInteger(message.revision)
+          ||typeof message.code!=='string'||!/^[A-Z2-9]{6}$/.test(message.code)
+          ||typeof message.token!=='string'||message.token.length>100) return;
+        try {
+          const reply=await handleRooms(new Request('https://rooms.internal/api/rooms/'+message.code,{
+            method:'POST',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({action:'poll',token:message.token,revision:message.revision}),
+          }),storage);
+          server.send(JSON.stringify({id:message.id,status:reply.status,body:await reply.json()}));
+        } catch {}
+      });
+      return new Response(null,{status:101,webSocket:client});
+    }
     if(url.pathname==='/api/rooms'||url.pathname.startsWith('/api/rooms/')) return handleRooms(request,createRoomStorage(env.ROOMS));
     if(url.pathname==='/api/daily') {
       if(!env.ROOMS) return Response.json({error:'Leaderboard unavailable.'},{status:503});
