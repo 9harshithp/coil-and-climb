@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:102120,55:245645,100:B9873D&amp;height=220&amp;section=header&amp;text=Coil%20%26%20Climb&amp;fontSize=55&amp;fontColor=FFF4D9&amp;desc=A%203D%20Snakes%20%26%20Ladders%20Game&amp;descAlignY=72" alt="Coil & Climb — a 3D Snakes & Ladders game"/>
+<img width="100%" src="docs/media/banner.png" alt="Coil & Climb — a 3D Snakes & Ladders game"/>
 
 # 🎲 Coil & Climb
 
@@ -84,7 +84,7 @@ The project combines browser rendering, a shared rules engine, and server-valida
 
 <div align="center">
 
-<img src="https://skillicons.dev/icons?i=js,html,css,threejs,nodejs,cloudflare,sqlite,git,github&amp;theme=dark&amp;perline=9" alt="JavaScript, HTML, CSS, Three.js, Node.js, Cloudflare, SQLite, Git, and GitHub"/>
+<img src="docs/media/tech-stack.png" alt="JavaScript, HTML, CSS, Three.js, Node.js, Cloudflare, and SQLite"/>
 
 </div>
 
@@ -219,6 +219,6 @@ Backend Engineer | Full Stack Developer
 
 ⭐ If you enjoy Coil & Climb, consider starring the repository.
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:102120,55:245645,100:B9873D&amp;height=120&amp;section=footer" alt="Coil & Climb footer"/>
+<img width="100%" src="docs/media/footer.png" alt="Coil & Climb footer"/>
 
 </div>
