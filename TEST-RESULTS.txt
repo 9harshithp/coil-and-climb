@@ -1,0 +1,63 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/*.mjs
+
+✔ all maps pass route clearance and fit both camera angles (65.207122ms)
+✔ classic never offers a hook, expedition offers exactly one (1.126314ms)
+✔ party supports swaps, split routes, and shortcuts (0.622322ms)
+✔ cup carries position points and captures the winning roll (0.313995ms)
+✔ daily dice are deterministic and bounded (0.881294ms)
+✔ valid board links round-trip and crossed paths are rejected (18.21118ms)
+✔ room creation, authorized turns, concurrent rolls, bots and reconnect (17.071996ms)
+✔ 50 local classic rolls, with injected CPU timer losses and presentation stalls (3.873541ms)
+✔ 50 local chutes rolls, with injected CPU timer losses and presentation stalls (2.599213ms)
+✔ 50 local switchback rolls, with injected CPU timer losses and presentation stalls (1.117602ms)
+✔ 50 local expedition rolls, with injected CPU timer losses and presentation stalls (1.238174ms)
+✔ 50 local party rolls, with injected CPU timer losses and presentation stalls (1.424626ms)
+✔ 50 local cup rolls, with injected CPU timer losses and presentation stalls (1.492018ms)
+✔ 50 local daily rolls, with injected CPU timer losses and presentation stalls (1.497256ms)
+✔ a modal pauses CPU and watchdog while real progress keeps long presentations alive (0.193172ms)
+✔ single Node process serves the app, health check, audio, and authenticated room polling over WebSocket (150.738752ms)
+✔ full local classic game on jungle with a bot (6.885029ms)
+✔ full local classic game on snow with a bot (2.793417ms)
+✔ full local classic game on lava with a bot (0.881034ms)
+✔ full local chutes game on jungle with a bot (2.131265ms)
+✔ full local chutes game on snow with a bot (1.041787ms)
+✔ full local chutes game on lava with a bot (0.894454ms)
+✔ full local switchback game on jungle with a bot (1.29195ms)
+✔ full local switchback game on snow with a bot (1.683067ms)
+✔ full local switchback game on lava with a bot (1.150772ms)
+✔ full local expedition game on jungle with a bot (1.596836ms)
+✔ full local expedition game on snow with a bot (1.451316ms)
+✔ full local expedition game on lava with a bot (1.445247ms)
+✔ full local party game on jungle with a bot (1.696017ms)
+✔ full local party game on snow with a bot (1.051301ms)
+✔ full local party game on lava with a bot (0.856557ms)
+✔ all three Cup rounds play to completion and accumulate scores (2.536589ms)
+✔ Daily Trail plays to completion on all three scheduled biomes (2.667868ms)
+✔ snake presentation begins and ends at normal size and does not reverse along the path (0.689103ms)
+✔ complete rooms on all supported modes and biomes, with bots and guest restoration (294.208719ms)
+✔ the real game canvas requests WebGL2 only once and reports the adapter (0.954154ms)
+✔ software fallback preserves the browser creation failure message (0.207534ms)
+✔ a null context without a browser explanation is reported as unknown (0.153162ms)
+Snake, chute, ladder, and spring footprints have clearance.
+✔ tests/route-layout.mjs (293.381056ms)
+✔ Rainforest snakes retain their assigned squares and clear the ladders (33.913689ms)
+✔ angled and top cameras retain the board, tray and both starting figures (3.56842ms)
+✔ a lone figure is centred and shared positions keep full-size pawns on distinct tile anchors (11.273542ms)
+✔ walk has a planted foot, an alternating swing foot and a landing hold (0.48259ms)
+✔ normal and fast retain distinct timing, and zero motion still relocates (0.731086ms)
+✔ each ice trough stays centred on the original Snow chute and descends to its assigned exit (9.098629ms)
+✔ Snow framing retains the board and occupied start tray in both default views (0.861294ms)
+✔ Volcanic framing fits the board and start tray in angled and overhead presets (0.564224ms)
+✔ lava illumination varies along the banks and over time (0.359704ms)
+✔ the die keeps all six engine faces and both animation lengths (2.327903ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 439.744186

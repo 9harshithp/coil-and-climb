@@ -1,0 +1,18 @@
+{
+  "name": "coil-and-climb",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.mjs",
+    "start": "node scripts/dev.mjs",
+    "build:static": "node scripts/build.mjs --static"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
