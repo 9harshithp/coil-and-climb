@@ -258,13 +258,14 @@ async function moveLeg(leg,index,style,signal,livePositions) {
       const myPt=[me[0]+(mid[0]-me[0])*close+jostle-push,me[1],me[2]+(mid[2]-me[2])*close];
       board.token(index,myPt,myStart.scale);
       board.pose(index,'fight',t,baseYaw+jostle*1.4);
-      for(const other of rivals) {
+      rivals.forEach((other,slotIndex)=>{
         const start=board.positionFor(leg.end,other);
         const pt=start.point;
-        const foePt=[pt[0]+(mid[0]-pt[0])*close-jostle+push,pt[1],pt[2]+(mid[2]-pt[2])*close];
+        const spread=rivals.length>1?(slotIndex-(rivals.length-1)/2)*.22:0;
+        const foePt=[pt[0]+(mid[0]-pt[0])*close-jostle+push+spread,pt[1],pt[2]+(mid[2]-pt[2])*close+spread];
         board.token(other,foePt,start.scale);
         board.pose(other,'fight',t,Math.atan2(myPt[0]-foePt[0],myPt[2]-foePt[2]));
-      }
+      });
       if(emoteStage===0&&t>=.34) {
         emoteStage=1;
         board.emote?.(mid,'💥',time(fast?800:1100));
@@ -613,6 +614,7 @@ ui.roll.addEventListener('click', rollAction);
 byId('skip-moment').addEventListener('click',()=>{
   skipMoment=true;
   byId('skip-moment').hidden=true;
+  board.clearEmotes?.();
 });
 byId('victory-again').addEventListener('click',()=>{
   byId('victory').close();

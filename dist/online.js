@@ -56,6 +56,9 @@ export function connectRooms({onUpdate,onLeave}) {
     node('room-lobby').hidden=!room;
     if(!room) return;
     node('room-number').textContent=room.code;
+    const boardInfo=typeof room.board==='string'?BOARDS[room.board]:room.board;
+    const summary=node('room-summary');
+    if(summary) summary.textContent=`· ${boardInfo?.name||'Custom'} · ${MODES[room.mode]||room.mode}`;
     node('room-start').hidden=!room.host||!!room.state;
     node('room-seats').replaceChildren(...room.seats.map(seat=>Object.assign(document.createElement('li'),{
       textContent:seat ? `${seat.name}${seat.bot?' · Bot':seat.away?' · Away (bot takes turns)':''}` : 'Open seat',

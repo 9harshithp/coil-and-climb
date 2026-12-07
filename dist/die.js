@@ -14,8 +14,9 @@ export function settledDie(value) {
 
 function drawFace(ctx,face,angle=0,scale=1,offsetY=0) {
   const size=128,cx=size/2,cy=size/2+offsetY;
-  ctx.clearRect(0,0,size,size);
+  ctx.clearRect(0,0,256,256);
   ctx.save();
+  ctx.scale(2,2);
   ctx.translate(cx,cy);
   ctx.rotate(angle);
   ctx.scale(scale,scale);
@@ -53,8 +54,8 @@ function drawFace(ctx,face,angle=0,scale=1,offsetY=0) {
 
 export function createDie(host,onRoll) {
   const canvas=document.createElement('canvas');
-  canvas.width=128;
-  canvas.height=128;
+  canvas.width=256;
+  canvas.height=256;
   canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');
   host.append(canvas);

@@ -110,6 +110,7 @@
     <div class="builder-tools">
       <label>Base biome <select id="builder-base"></select></label>
       <label>Feature <select id="builder-kind"><option value="ladder">Ladder</option><option value="slide">Snake</option><option value="spring">Spring</option><option value="swap">Swap</option><option value="split">Split roll</option><option value="shortcut">Shortcut</option><option value="erase">Erase feature</option></select></label>
+      <button id="builder-undo" class="quiet" type="button" disabled>Undo</button>
       <button id="builder-clear" class="quiet" type="button">Clear board</button>
       <button id="builder-reset" class="quiet" type="button">Reset board</button>
     </div>
@@ -130,7 +131,7 @@
       <form id="create-room" class="room-form"><label>Name <input id="host-name" maxlength="20" placeholder="Explorer" required></label><label>Seats <select id="room-capacity"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label>Board <select id="room-map"></select></label><label>Mode <select id="room-mode"></select></label><label>Custom board link or code <input id="room-board-code" maxlength="3600" placeholder="Optional #board=... link or code"></label><button class="roll-button">Create room</button></form>
       <form id="join-room" class="room-form"><label>Name <input id="guest-name" maxlength="20" placeholder="Explorer" required></label><label>Code <input id="room-code" maxlength="6" autocomplete="off" required></label><button class="quiet">Join or reconnect</button></form>
     </div>
-    <div id="room-lobby" hidden><p>Room code <strong id="room-number"></strong></p><label id="room-invite-label" hidden>Invite link <input id="room-invite" type="url" readonly></label><ol id="room-seats"></ol><div class="choice-list"><button id="room-copy" class="quiet" type="button">Copy invite link</button><button id="room-start" class="roll-button" type="button">Start and fill empty seats with bots</button><button id="room-leave" class="quiet" type="button">Leave room</button></div></div>
+    <div id="room-lobby" hidden><p>Room code <strong id="room-number"></strong> <span id="room-summary" class="muted"></span></p><label id="room-invite-label" hidden>Invite link <input id="room-invite" type="url" readonly></label><ol id="room-seats"></ol><div class="choice-list"><button id="room-copy" class="quiet" type="button">Copy invite link</button><button id="room-start" class="roll-button" type="button">Start and fill empty seats with bots</button><button id="room-leave" class="quiet" type="button">Leave room</button></div></div>
     <p id="room-status" class="muted" role="status"></p>
   </dialog>
   <dialog id="audio-settings" aria-labelledby="audio-title">

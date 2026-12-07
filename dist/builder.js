@@ -7,9 +7,11 @@ const pack=board=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stri
 export function connectBuilder(onUse) {
   const dialog=byId('builder'), base=byId('builder-base'),kind=byId('builder-kind'),name=byId('builder-name');
   const code=byId('builder-code'),status=byId('builder-status'),errors=byId('builder-errors');
-  const play=byId('builder-play'),share=byId('builder-share'),grid=byId('builder-grid'),canvas=byId('builder-paths');
+  const play=byId('builder-play'),share=byId('builder-share'),grid=byId('builder-grid'),canvas=byId('builder-paths'),undo=byId('builder-undo');
   const ctx=canvas.getContext('2d');
   let layout,selected=null;
+  const history=[];
+  const snapshot=()=>{history.push(structuredClone(layout));if(history.length>25)history.shift();};
   const cells=[];
   for(let row=9;row>=0;row--) for(let col=0;col<10;col++) {
     const square=row*10+(row%2?10-col:col+1);
@@ -69,6 +71,7 @@ export function connectBuilder(onUse) {
     const issues=layoutIssues(layout);
     errors.replaceChildren(...issues.map(message=>Object.assign(document.createElement('li'),{textContent:message})));
     play.disabled=share.disabled=Boolean(issues.length);
+    if(undo) undo.disabled=!history.length;
     status.textContent=selected ? `Start square ${selected} selected. Choose the destination.` : issues.length ? issues[0] : 'Ready to play or share.';
     cells.forEach((cell,i)=>{
       const feature=layout.ladders[i]?'Ladder':layout.slides[i]?'Snake':layout.springs.includes(i)?'Spring':SPECIALS[layout.specials[i]];
@@ -86,6 +89,7 @@ export function connectBuilder(onUse) {
       layout.springs=layout.springs.filter(value=>value!==start);
     };
     if(tool==='erase') {
+      snapshot();
       const hadStart=Boolean(layout.ladders[square]||layout.slides[square]||layout.specials[square]||layout.springs.includes(square));
       remove(square);
       if(!hadStart) {
@@ -100,11 +104,13 @@ export function connectBuilder(onUse) {
         const [from,to]=[selected,square].sort((a,b)=>tool==='ladder'?a-b:b-a);
         const routes=tool==='ladder'?layout.ladders:layout.slides;
         if(Object.keys(routes).length>=16&&!routes[from]) {status.textContent='This route type is full. Erase one route first.';selected=null;return;}
+        snapshot();
         remove(from);routes[from]=to;selected=null;
       }
     } else {
       if(square>96){status.textContent='Special tiles go on squares 2–96.';return;}
       if((tool==='spring'?layout.springs.length:Object.keys(layout.specials).length)>=16){status.textContent='Erase a special tile before adding another.';return;}
+      snapshot();
       remove(square);
       if(tool==='spring') layout.springs.push(square); else layout.specials[square]=tool;
     }
@@ -113,11 +119,18 @@ export function connectBuilder(onUse) {
   function named() {return {...layout,name:name.value.trim()||'Custom board'};}
   base.addEventListener('change',()=>reset(base.value));
   kind.addEventListener('change',()=>{selected=null;render();});
+  undo?.addEventListener('click',()=>{
+    if(!history.length) return;
+    layout=history.pop();
+    base.value=layout.theme;name.value=layout.name;selected=null;render();
+  });
   byId('builder-clear')?.addEventListener('click',()=>{
+    snapshot();
     layout={...layout,ladders:{},slides:{},springs:[],specials:{}};
     selected=null;render();
   });
   byId('builder-reset')?.addEventListener('click',()=>{
+    snapshot();
     reset(base.value);
   });
   share.addEventListener('click',async()=>{

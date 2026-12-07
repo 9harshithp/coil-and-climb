@@ -550,6 +550,9 @@ export async function createBoard(host,initialQuality='high') {
     active(index) { activeIndex=index; models.active(index); queue(); },
     ambient(next) { environment=next; ambient(); paintWeather(performance.now()); },
     pose(index,kind,t,yaw,travel) { models.pose(index,kind,t,yaw,travel); queue(); },
+    clearEmotes() {
+      host.querySelectorAll('.board-emote').forEach(el=>el.remove());
+    },
     emote(point,symbol,duration=1400) {
       if(!width||!height) return;
       const projected=new T.Vector3(point[0],(point[1]??0)+.95,point[2]).project(camera);
