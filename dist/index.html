@@ -47,7 +47,7 @@
           <div id="board" class="scene" role="region" tabindex="0" aria-label="3D game board. Drag or use the arrow keys to rotate the camera."></div>
         </div>
         <div class="legend">
-          <div><span class="legend-item"><span class="swatch ladder"></span> Ladder up</span><span class="legend-item"><span class="swatch snake"></span> <span id="slide-label">Snake down</span></span><span class="legend-item" id="spring-legend" hidden><span class="swatch spring"></span> Spring +3</span></div>
+          <div><span class="legend-item"><span class="swatch ladder"></span> Ladder up</span><span class="legend-item"><span class="swatch snake"></span> <span id="slide-label">Snake down</span></span><span class="legend-item" id="spring-legend" hidden><span class="swatch spring"></span> Spring +3</span><span class="legend-item" id="hook-legend" hidden><span class="swatch ladder"></span> Grappling hook</span><span class="legend-item" id="party-legend" hidden><span class="swatch spring"></span> Swap · Shortcut · Split</span></div>
           <div class="legend-status"><span class="goal"><span aria-hidden="true">✦</span> Finish at 100</span>
             <details class="renderer-debug">
               <summary aria-label="Renderer diagnostics">Renderer · <span id="renderer-name" aria-live="polite">Checking</span></summary>
@@ -121,8 +121,8 @@
       <label>Base biome <select id="builder-base"></select></label>
       <label>Feature <select id="builder-kind"><option value="ladder">Ladder</option><option value="slide">Snake</option><option value="spring">Spring</option><option value="swap">Swap</option><option value="split">Split roll</option><option value="shortcut">Shortcut</option><option value="erase">Erase feature</option></select></label>
       <button id="builder-undo" class="quiet" type="button" disabled>Undo</button>
-      <button id="builder-clear" class="quiet" type="button">Clear board</button>
-      <button id="builder-reset" class="quiet" type="button">Reset board</button>
+      <button id="builder-clear" class="quiet danger-quiet" type="button">Clear board</button>
+      <button id="builder-reset" class="quiet danger-quiet" type="button">Reset board</button>
     </div>
     <div class="builder-body">
       <div class="builder-board"><div id="builder-grid" class="builder-grid" aria-label="Editable board"></div><canvas id="builder-paths" aria-hidden="true"></canvas></div>

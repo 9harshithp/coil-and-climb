@@ -136,6 +136,8 @@ export async function createBoard(host,initialQuality='high') {
     host.dataset.renderer=hardware?'webgl':'software';
     rendererName.textContent=hardware?'WebGL2':'Software';
     rendererReport.textContent=diagnosticsText(facts);
+    const box=rendererName.closest('.renderer-debug');
+    if(box) box.hidden=hardware;
   }
   showRenderer();
   host.append(renderer.canvas);

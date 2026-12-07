@@ -32,6 +32,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   border-radius: 9px; font-weight: 720; font-size: 14px; padding: 8px 11px; white-space: nowrap;
 }
 .quiet:hover, .new-game:hover, .view-button:hover { background: #2e4c3d; border-color: #72866a; }
+.danger-quiet { border-color: #7e4c44; color: #ffd4c4; }
+.danger-quiet:hover { background: #4a2621; border-color: #b46a5d; }
 .quiet span[aria-hidden], .view-button span { color: var(--gold); }
 .help-icon { border: 1px solid currentColor; border-radius: 50%; font-size: 10px; width: 15px; height: 15px; display: grid; place-items: center; }
 .intro { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 21px 0 17px; }

@@ -12,7 +12,7 @@ import { AUDIO_MIX, audioVisibility, effect, setAudioMix, setBiomeAudio, setSoun
 const byId = id => document.getElementById(id);
 const ui = Object.fromEntries([
   'board','sound','sound-text','rules','rules-open','setup','setup-open','setup-form','count','slots','camera',
-  'mode-label','slide-label','spring-legend','celebration','turn-count','turn-title','turn-hint','dice','roll',
+  'mode-label','slide-label','spring-legend','hook-legend','party-legend','celebration','turn-count','turn-title','turn-hint','dice','roll',
   'roll-label','players-count','players','history','speed','game','fullscreen','choices','highlights','cup-status','cinematic','ambient','mode','map','figure-preview','figure-title','mode-help',
 ].map(id => [id, byId(id)]));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -162,6 +162,8 @@ function loadMatch(next,online=false) {
   ui['slide-label'].textContent=style==='chutes'?'Chute down':'Snake down';
   document.querySelector('.swatch.snake').classList.toggle('chute',style==='chutes');
   ui['spring-legend'].hidden=match.mode!=='switchback';
+  if(ui['hook-legend']) ui['hook-legend'].hidden=!['expedition','cup','daily'].includes(match.mode);
+  if(ui['party-legend']) ui['party-legend'].hidden=!['party','daily'].includes(match.mode);
   die.set(match.pending?.value??match.last?.value??5);
   ui.history.replaceChildren();addLog('Game started.');
   board.reset(match.mode,match.players,layout);
@@ -583,6 +585,11 @@ const openBuilder=connectBuilder(layout=>{
   customBoard=layout;
   [...ui.map.options].filter(option=>option.value==='custom').forEach(option=>option.remove());
   ui.map.add(new Option(layout.name,'custom'));
+  const roomCodeInput=byId('room-board-code');
+  if(roomCodeInput) {
+    const packed=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(layout)))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+    roomCodeInput.value=packed;
+  }
   openSetup();ui.map.value='custom';
   if(Object.keys(layout.specials).length) ui.mode.value='party';
   else if(layout.springs.length) ui.mode.value='switchback';
@@ -752,6 +759,9 @@ initialize('classic', defaults(2));
 ui['setup-open'].disabled = false;
 ui['rules-open'].disabled = false;
 ui.speed.disabled = false;
+for(const hudBtn of [ui.camera,ui.ambient,ui.cinematic,ui.speed,ui.sound,ui.fullscreen,byId('zoom'),byId('skip-moment')]) {
+  hudBtn?.addEventListener('click',()=>hudBtn.blur());
+}
 if(location.hash.startsWith('#board='))openBuilder();
 if(document.documentElement.dataset.online!=='off') await roomClient.restore();
 if(location.protocol.startsWith('http')&&'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});

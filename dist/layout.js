@@ -33,6 +33,11 @@ export function layoutIssues(board) {
   for(const [a] of [...board.springs.map(square=>[square]),...Object.entries(board.specials).map(([square])=>[+square])]) {
     if(!validSquare(a)||a<2||a>96||occupied.has(a)) issues.push(`Square ${a} cannot hold this special tile.`);
   }
+  for(const [a,b,kind] of entries) {
+    if(occupied.has(b)||board.springs.includes(b)||Object.hasOwn(board.specials,b)) {
+      issues.push(`${kind==='ladder'?'Ladder':'Snake'} ${a}–${b} cannot end on another feature.`);
+    }
+  }
   if(issues.length) return issues;
   for(const style of ['classic','chutes']) {
     const paths=entries.map(([a,b,kind])=>({label:`${a}–${b}`,points:trace(a,b,kind==='slide'?style:kind)}));
