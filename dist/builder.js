@@ -45,14 +45,33 @@ export function connectBuilder(onUse) {
         ctx.fillStyle=color;ctx.beginPath();ctx.arc((ex+5)*scale,(ez+5)*scale,scale*.10,0,Math.PI*2);ctx.fill();
       }
     }
+    const badge=(square,fill,label)=>{
+      const [x,z]=squareCenter(square);
+      const px=(x+5)*scale, pz=(z+5)*scale;
+      ctx.fillStyle=fill;
+      ctx.beginPath();
+      ctx.arc(px,pz,scale*.22,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle='#102120';
+      ctx.font=`700 ${Math.max(9,Math.round(scale*.22))}px sans-serif`;
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.fillText(label,px,pz+.5);
+    };
+    for(const sq of layout.springs) badge(sq,'#68b5a0','+3');
+    const specialLabels={swap:'⇄',split:'÷2',shortcut:'★'};
+    const specialColors={swap:'#7b8fd9',split:'#b382d4',shortcut:'#e0be5a'};
+    for(const [sq,kindName] of Object.entries(layout.specials)) {
+      badge(+sq,specialColors[kindName]||'#e0be5a',specialLabels[kindName]||'★');
+    }
   }
   function render() {
     const issues=layoutIssues(layout);
     errors.replaceChildren(...issues.map(message=>Object.assign(document.createElement('li'),{textContent:message})));
     play.disabled=share.disabled=Boolean(issues.length);
-    status.textContent=selected ? `Start square ${selected} selected. Choose the destination.` : issues.length ? 'Fix the flagged placements to use or share this board.' : 'Ready to play or share.';
+    status.textContent=selected ? `Start square ${selected} selected. Choose the destination.` : issues.length ? issues[0] : 'Ready to play or share.';
     cells.forEach((cell,i)=>{
-      const feature=layout.ladders[i]?'Ladder':layout.slides[i]?'Snake or chute':layout.springs.includes(i)?'Spring':SPECIALS[layout.specials[i]];
+      const feature=layout.ladders[i]?'Ladder':layout.slides[i]?'Snake':layout.springs.includes(i)?'Spring':SPECIALS[layout.specials[i]];
       if(feature) cell.dataset.feature=feature; else delete cell.dataset.feature;
       cell.setAttribute('aria-label',`Square ${i}${feature?', '+feature:''}`);
       cell.classList.toggle('selected',i===selected);
@@ -66,14 +85,21 @@ export function connectBuilder(onUse) {
       delete layout.ladders[start];delete layout.slides[start];delete layout.specials[start];
       layout.springs=layout.springs.filter(value=>value!==start);
     };
-    if(tool==='erase') remove(square);
-    else if(tool==='ladder'||tool==='slide') {
+    if(tool==='erase') {
+      const hadStart=Boolean(layout.ladders[square]||layout.slides[square]||layout.specials[square]||layout.springs.includes(square));
+      remove(square);
+      if(!hadStart) {
+        for(const routes of [layout.ladders,layout.slides]) {
+          for(const [from,to] of Object.entries(routes)) if(to===square) delete routes[from];
+        }
+      }
+    } else if(tool==='ladder'||tool==='slide') {
       if(selected===null) selected=square;
       else {
         if(selected===square) {selected=null;render();return;}
         const [from,to]=[selected,square].sort((a,b)=>tool==='ladder'?a-b:b-a);
         const routes=tool==='ladder'?layout.ladders:layout.slides;
-        if(Object.keys(routes).length>=16&&!routes[from]) {status.textContent='This route type is full. Erase one route first.';return;}
+        if(Object.keys(routes).length>=16&&!routes[from]) {status.textContent='This route type is full. Erase one route first.';selected=null;return;}
         remove(from);routes[from]=to;selected=null;
       }
     } else {
@@ -87,6 +113,10 @@ export function connectBuilder(onUse) {
   function named() {return {...layout,name:name.value.trim()||'Custom board'};}
   base.addEventListener('change',()=>reset(base.value));
   kind.addEventListener('change',()=>{selected=null;render();});
+  byId('builder-clear')?.addEventListener('click',()=>{
+    layout={...layout,ladders:{},slides:{},springs:[],specials:{}};
+    selected=null;render();
+  });
   share.addEventListener('click',async()=>{
     const url=new URL(window.location.origin);
     url.pathname=window.location.pathname;

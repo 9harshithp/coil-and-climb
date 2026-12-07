@@ -109,7 +109,8 @@
     <div class="dialog-heading"><div><h2 id="builder-title">Board builder</h2><p>Choose a feature and click squares to place it.</p></div><button type="button" class="close" data-close aria-label="Close">×</button></div>
     <div class="builder-tools">
       <label>Base biome <select id="builder-base"></select></label>
-      <label>Feature <select id="builder-kind"><option value="ladder">Ladder</option><option value="slide">Snake / chute</option><option value="spring">Spring</option><option value="swap">Swap</option><option value="split">Split roll</option><option value="shortcut">Shortcut</option><option value="erase">Erase feature</option></select></label>
+      <label>Feature <select id="builder-kind"><option value="ladder">Ladder</option><option value="slide">Snake</option><option value="spring">Spring</option><option value="swap">Swap</option><option value="split">Split roll</option><option value="shortcut">Shortcut</option><option value="erase">Erase feature</option></select></label>
+      <button id="builder-clear" class="quiet" type="button">Clear board</button>
     </div>
     <div class="builder-body">
       <div class="builder-board"><div id="builder-grid" class="builder-grid" aria-label="Editable board"></div><canvas id="builder-paths" aria-hidden="true"></canvas></div>

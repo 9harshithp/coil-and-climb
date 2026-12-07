@@ -35,7 +35,7 @@ const descriptions={
 const byModeOptions=Object.entries(MODES);
 for(const [key,label] of byModeOptions) ui.mode.add(new Option(label,key));
 for(const layout of Object.values(BOARDS)) ui.map.add(new Option(layout.name,layout.id));
-const time=duration=>reducedMotion.matches?0:duration;
+const time=duration=>reducedMotion.matches?0:Math.round(duration*(fast?1.45:1));
 const button=(title,callback,style='quiet')=>{
   const element=document.createElement('button');
   element.type='button';element.className=style;element.textContent=title;element.addEventListener('click',callback);
@@ -479,7 +479,9 @@ const openBuilder=connectBuilder(layout=>{
   [...ui.map.options].filter(option=>option.value==='custom').forEach(option=>option.remove());
   ui.map.add(new Option(layout.name,'custom'));
   openSetup();ui.map.value='custom';
-  if(ui.mode.value==='cup'||ui.mode.value==='daily')ui.mode.value='classic';
+  if(Object.keys(layout.specials).length) ui.mode.value='party';
+  else if(layout.springs.length) ui.mode.value='switchback';
+  else if(ui.mode.value==='cup'||ui.mode.value==='daily') ui.mode.value='classic';
   updateSetup();
 });
 byId('builder-open').addEventListener('click',()=>{

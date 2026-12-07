@@ -198,6 +198,11 @@ select { color: var(--paper); border: 1px solid #587460; background: #173126; bo
 .builder-grid button{aspect-ratio:1;border:0;padding:0;color:#243329;background:#dcd7ab;font-size:12px;font-weight:750;cursor:pointer}
 .builder-grid button:nth-child(even){background:#a9c4a0}
 .builder-grid button[data-feature]{background:#dfa269}
+.builder-grid button[data-feature="Snake"]{background:#d98a78}
+.builder-grid button[data-feature="Spring"]{background:#7bc3af}
+.builder-grid button[data-feature="Swap places"]{background:#8da0e2}
+.builder-grid button[data-feature="Split next roll"]{background:#c095df}
+.builder-grid button[data-feature="Shortcut"]{background:#e6c86b}
 .builder-grid button.selected{outline:3px solid #fff3c7;outline-offset:-4px}
 #builder-paths{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #builder-errors{max-height:110px;overflow:auto;padding-left:20px;color:#ffc89a;font-size:13px}
