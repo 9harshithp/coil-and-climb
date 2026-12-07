@@ -243,35 +243,39 @@ async function moveLeg(leg,index,style,signal,livePositions) {
     const myStart=board.positionFor(leg.end,index);
     const foeStart=board.positionFor(leg.end,rivals[0]);
     const me=myStart.point, foe=foeStart.point;
-    const myYaw=Math.atan2(foe[0]-me[0],foe[2]-me[2]);
+    const baseYaw=Math.atan2(foe[0]-me[0],foe[2]-me[2]);
     const mid=[(me[0]+foe[0])/2,.34,(me[2]+foe[2])/2];
-    if(cinematic) board.focus(leg.end,.7);
-    let nextSpark=.2, emoteStage=0;
+    if(cinematic) board.focus(leg.end,.85);
+    let nextSpark=.18, emoteStage=0;
     effect('footfall');
-    board.emote?.(mid,'⚔️',time(fast?850:1150));
-    await playBeat(time(fast?1250:2500),signal,t=>{
+    board.emote?.(mid,'⚔️',time(fast?900:1200));
+    await playBeat(time(fast?1350:2600),signal,t=>{
       turns.touch();
-      const close=Math.sin(Math.PI*Math.min(1,t*1.15))*.34;
-      const myPt=[me[0]+(foe[0]-me[0])*close,me[1],me[2]+(foe[2]-me[2])*close];
+      const engage=Math.sin(Math.PI*Math.min(1,t*1.12));
+      const jostle=Math.sin(t*Math.PI*6)*.10*engage;
+      const push=Math.sin(t*Math.PI*8)*.09*engage;
+      const close=.58*engage;
+      const myPt=[me[0]+(mid[0]-me[0])*close+jostle-push,me[1],me[2]+(mid[2]-me[2])*close];
       board.token(index,myPt,myStart.scale);
-      board.pose(index,'fight',t,myYaw);
+      board.pose(index,'fight',t,baseYaw+jostle*1.4);
       for(const other of rivals) {
         const start=board.positionFor(leg.end,other);
         const pt=start.point;
-        const foePt=[pt[0]+(me[0]-pt[0])*close,pt[1],pt[2]+(me[2]-pt[2])*close];
+        const foePt=[pt[0]+(mid[0]-pt[0])*close-jostle+push,pt[1],pt[2]+(mid[2]-pt[2])*close];
         board.token(other,foePt,start.scale);
-        board.pose(other,'fight',t,Math.atan2(me[0]-pt[0],me[2]-pt[2]));
+        board.pose(other,'fight',t,Math.atan2(myPt[0]-foePt[0],myPt[2]-foePt[2]));
       }
-      if(emoteStage===0&&t>=.36) {
+      if(emoteStage===0&&t>=.34) {
         emoteStage=1;
         board.emote?.(mid,'💥',time(fast?800:1100));
-      } else if(emoteStage===1&&t>=.70) {
+      } else if(emoteStage===1&&t>=.68) {
         emoteStage=2;
-        board.emote?.(mid,'🥊',time(fast?700:950));
+        board.emote?.(mid,'🥊',time(fast?750:1000));
       }
       if(t>=nextSpark&&t<.9) {
-        board.spray(mid,'#f7dcaa',6);
-        nextSpark+=.26;
+        board.spray(mid,'#ffd87a',8);
+        effect('footfall');
+        nextSpark+=.24;
       }
     });
     if(!signal.aborted) {
@@ -296,15 +300,66 @@ function playBeat(duration,signal,draw) {
 }
 async function victory(index,signal) {
   turns.touch();
-  match.players.forEach((player,other)=>{
-    board.emote?.(board.positionFor(player.position,other).point,index===other?'🏆':'😢',time(fast?900:1500));
+  const throne=board.positionFor(FINISH,index);
+  const tx=throne.point[0], ty=throne.point[1], tz=throne.point[2];
+  const losers=match.players.map((player,other)=>({
+    other,
+    start:board.positionFor(player.position,other),
+    ring:[tx+.42*Math.cos(other*1.7),ty,tz+.42*Math.sin(other*1.7)],
+  })).filter(item=>item.other!==index);
+  const target=losers[0]?.ring??[tx+.42,ty,tz+.25];
+  const kickYaw=Math.atan2(target[0]-tx,target[2]-tz);
+  if(cinematic) board.focus(FINISH,.85);
+  let kicked=false, crowned=false;
+  await playBeat(time(fast?1350:2400),signal,t=>{
+    turns.touch();
+    if(t<.38) {
+      const p=t/.38;
+      board.token(index,[tx-.26*(1-p),ty,tz+.20*(1-p)],throne.scale);
+      board.pose(index,'kick',p,kickYaw);
+      for(const {other,start,ring} of losers) {
+        board.token(other,ring,start.scale);
+        board.pose(other,'idle',p,Math.atan2(tx-ring[0],tz-ring[2]));
+      }
+    } else if(t<.74) {
+      if(!kicked) {
+        kicked=true;
+        effect('footfall');
+        board.spray([tx,.36,tz],'#ffd87a',18);
+        board.emote?.(throne.point,'💥',time(fast?800:1100));
+        for(const {other,ring} of losers) board.emote?.(ring,'😵',time(fast?900:1300));
+      }
+      const p=(t-.38)/.36;
+      board.token(index,[tx,ty,tz],throne.scale);
+      board.pose(index,'win',p,0);
+      for(const {other,start,ring} of losers) {
+        const dx=ring[0]-tx||.4, dz=ring[2]-tz||.2;
+        const len=Math.hypot(dx,dz)||1;
+        const fly=[ring[0]+(dx/len)*1.65*p,ty+Math.sin(Math.PI*p)*.65,ring[2]+(dz/len)*1.65*p];
+        board.token(other,fly,start.scale);
+        board.pose(other,'knocked',p,Math.atan2(tx-ring[0],tz-ring[2]));
+      }
+    } else {
+      if(!crowned) {
+        crowned=true;
+        board.spray([tx,.45,tz],'#ffe598',20);
+        board.emote?.(throne.point,'👑',time(fast?1100:1500));
+      }
+      const p=(t-.74)/.26;
+      board.token(index,[tx,ty,tz],throne.scale);
+      board.pose(index,'win',p**1.2,0);
+      for(const {other,start,ring} of losers) {
+        const dx=ring[0]-tx||.4, dz=ring[2]-tz||.2;
+        const len=Math.hypot(dx,dz)||1;
+        board.token(other,[ring[0]+(dx/len)*1.65,ty,ring[2]+(dz/len)*1.65],start.scale);
+        board.pose(other,'sulk',p);
+      }
+    }
   });
-  await playBeat(fast?630:1220,signal,t=>{
-    match.players.forEach((_,other)=>{
-      board.pose(other,index===other?'win':'sulk',index===other?t**1.25:t);
-    });
-  });
-  if(!signal.aborted) board.sync(match.players);
+  if(!signal.aborted) {
+    board.focus(0);
+    board.sync(match.players);
+  }
 }
 function openVictory() {
   const dialog=byId('victory');

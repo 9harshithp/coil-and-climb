@@ -92,17 +92,41 @@ export function animateFigure(figure, color, style, t, travel = 0, parity = 0, o
     gaze=-lift*.14;
     reach=-lift*.21;
   } else if(style==='fight') {
-    const phase=TAU*3.5*t+(parity?Math.PI:0);
-    const lunge=Math.sin(phase);
-    const hop=Math.abs(Math.sin(TAU*2*t+(parity?Math.PI/2:0)));
-    jump=hop*.15;
-    hips=.296;
-    lean=.24+Math.max(0,lunge)*.20;
-    armSwing=lunge*1.35;
-    reach=.85+Math.max(0,lunge)*.42;
-    sway=lunge*.18;
-    gaze=lunge*.22;
-    ankles=[[.11,.06*Math.max(0,lunge)],[.11,.06*Math.max(0,-lunge)]];
+    const phase=TAU*4*t+(parity?Math.PI:0);
+    const strike=Math.sin(phase);
+    const hit=Math.max(0,strike);
+    const recoil=Math.max(0,-strike);
+    const kickBeat=Math.max(0,Math.sin(TAU*2*t+(parity?Math.PI:0)));
+    jump=Math.abs(Math.sin(TAU*2.5*t+(parity?Math.PI/2:0)))*.16;
+    hips=.292;
+    lean=.28*hit-.22*recoil;
+    yaw=strike*.42;
+    armSwing=strike*1.55;
+    reach=1.18+hit*.55;
+    sway=strike*.22;
+    gaze=-strike*.25;
+    ankles=[
+      [.12+kickBeat*.28,.04+kickBeat*.24],
+      [.08,.05*recoil],
+    ];
+  } else if(style==='kick') {
+    const snap=Math.sin(Math.PI*Math.min(1,t*1.25));
+    jump=snap*.16;
+    hips=.29;
+    lean=-.38*snap;
+    yaw=-.35*snap;
+    reach=1.1*snap;
+    armSwing=snap*1.2;
+    ankles=[[.06+snap*.44,.04+snap*.36],[.03,0]];
+  } else if(style==='knocked') {
+    jump=Math.sin(Math.PI*t)*.55;
+    hips=.27;
+    lean=-.65*t;
+    yaw=TAU*1.2*t*(parity?-1:1);
+    reach=1.6;
+    armSwing=Math.sin(TAU*3*t)*1.3;
+    sway=Math.sin(TAU*2*t)*.35;
+    ankles=[[.22,.18],[.14,.22]];
   } else {
     const breath = Math.sin(t*2.7);
     hips += breath*.006;
