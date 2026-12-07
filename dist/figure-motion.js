@@ -92,16 +92,17 @@ export function animateFigure(figure, color, style, t, travel = 0, parity = 0, o
     gaze=-lift*.14;
     reach=-lift*.21;
   } else if(style==='fight') {
-    const punch=Math.sin(TAU*4.5*t);
-    const hop=Math.abs(Math.sin(TAU*2.5*t));
-    jump=hop*.12;
-    hips=.304;
-    lean=.26;
-    armSwing=punch*1.15;
-    reach=.78+Math.abs(punch)*.28;
-    sway=punch*.14;
-    gaze=punch*.18;
-    ankles=[[.09,.05*Math.max(0,punch)],[.09,.05*Math.max(0,-punch)]];
+    const phase=TAU*3.5*t+(parity?Math.PI:0);
+    const lunge=Math.sin(phase);
+    const hop=Math.abs(Math.sin(TAU*2*t+(parity?Math.PI/2:0)));
+    jump=hop*.15;
+    hips=.296;
+    lean=.24+Math.max(0,lunge)*.20;
+    armSwing=lunge*1.35;
+    reach=.85+Math.max(0,lunge)*.42;
+    sway=lunge*.18;
+    gaze=lunge*.22;
+    ankles=[[.11,.06*Math.max(0,lunge)],[.11,.06*Math.max(0,-lunge)]];
   } else {
     const breath = Math.sin(t*2.7);
     hips += breath*.006;

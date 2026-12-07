@@ -178,6 +178,8 @@ select { color: var(--paper); border: 1px solid #587460; background: #173126; bo
 .figure-name { display: block; margin-top: 2px; color: #d0d7b8; font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .tile-focus{position:absolute;inset:0;background:#ffeb71a0;pointer-events:none;animation:tile-glow .7s ease-in-out infinite alternate}
+.board-emote{position:absolute;z-index:2;pointer-events:none;font-size:clamp(24px,3.2vw,34px);line-height:1;transform:translate(-50%,-50%) scale(.4);filter:drop-shadow(0 3px 8px rgba(0,0,0,.55));animation:emote-pop var(--emote-ms,1400ms) cubic-bezier(.22,1,.36,1) forwards}
+@keyframes emote-pop{0%{opacity:0;transform:translate(-50%,-20%) scale(.4)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.25)}35%{opacity:1;transform:translate(-50%,-85%) scale(1)}80%{opacity:1;transform:translate(-50%,-115%) scale(1)}100%{opacity:0;transform:translate(-50%,-145%) scale(.85)}}
 @keyframes tile-glow{to{opacity:.42}}
 .match-options,.builder-tools,.room-form{display:flex;flex-wrap:wrap;gap:9px;align-items:end}
 .match-options label,.builder-tools label,.room-form label,.builder-body label{display:grid;gap:5px;font-size:13px;color:#e5dcc3;font-weight:750}

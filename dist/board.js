@@ -495,6 +495,7 @@ export async function createBoard(host,initialQuality='high') {
       spotlight=null; followBlocked=false; focused=0; jungle=!layout||layout.theme==='jungle';
       const priorRainforest=models.rainforest;
       positions = players.map(player => player.position);
+      host.querySelectorAll('.board-emote').forEach(el=>el.remove());
       models.reset(mode,players,layout);
       cancelAnimationFrame(zoomFrame);
       zoomFactor=1; targetZoom=1; panX=0; panZ=0; targetPanX=0; targetPanZ=0;
@@ -549,6 +550,21 @@ export async function createBoard(host,initialQuality='high') {
     active(index) { activeIndex=index; models.active(index); queue(); },
     ambient(next) { environment=next; ambient(); paintWeather(performance.now()); },
     pose(index,kind,t,yaw,travel) { models.pose(index,kind,t,yaw,travel); queue(); },
+    emote(point,symbol,duration=1400) {
+      if(!width||!height) return;
+      const projected=new T.Vector3(point[0],(point[1]??0)+.95,point[2]).project(camera);
+      const xPct=clamp((projected.x+1)*50,8,92);
+      const yPct=clamp((1-projected.y)*50,10,88);
+      const badge=document.createElement('span');
+      badge.className='board-emote';
+      badge.setAttribute('aria-hidden','true');
+      badge.textContent=symbol;
+      badge.style.left=`${xPct}%`;
+      badge.style.top=`${yPct}%`;
+      badge.style.setProperty('--emote-ms',`${duration}ms`);
+      host.append(badge);
+      setTimeout(()=>badge.remove(),duration);
+    },
     focus(square,strength=0) {
       focused=square;
       if(strength&&square&&!top) {

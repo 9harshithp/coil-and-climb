@@ -220,6 +220,12 @@ async function moveLeg(leg,index,style,signal,livePositions) {
         });
       }});
     if(!signal.aborted&&dramatic) {
+      board.emote?.(board.positionFor(leg.end,index).point,leg.kind==='slide'?'😢':'😄',time(fast?1050:1550));
+      match.players.forEach((_,other)=>{
+        if(other!==index&&livePositions) {
+          board.emote?.(board.positionFor(livePositions[other],other).point,leg.kind==='slide'?'😄':'😢',time(fast?1050:1550));
+        }
+      });
       await playBeat(time(fast?350:750),signal,t=>{
         board.pose(index,leg.kind==='slide'?'sulk':'cheer',t);
         match.players.forEach((_,other)=>{
@@ -234,23 +240,38 @@ async function moveLeg(leg,index,style,signal,livePositions) {
   const rivals=livePositions?livePositions.map((pos,other)=>other!==index&&pos===leg.end&&leg.end>0&&leg.end<FINISH?other:-1).filter(other=>other>=0):[];
   if(rivals.length&&!skip()) {
     turns.touch();
-    const me=board.positionFor(leg.end,index).point;
-    const foe=board.positionFor(leg.end,rivals[0]).point;
+    const myStart=board.positionFor(leg.end,index);
+    const foeStart=board.positionFor(leg.end,rivals[0]);
+    const me=myStart.point, foe=foeStart.point;
     const myYaw=Math.atan2(foe[0]-me[0],foe[2]-me[2]);
     const mid=[(me[0]+foe[0])/2,.34,(me[2]+foe[2])/2];
     if(cinematic) board.focus(leg.end,.7);
-    let nextSpark=.2;
+    let nextSpark=.2, emoteStage=0;
     effect('footfall');
-    await playBeat(time(fast?1200:2500),signal,t=>{
+    board.emote?.(mid,'⚔️',time(fast?850:1150));
+    await playBeat(time(fast?1250:2500),signal,t=>{
       turns.touch();
+      const close=Math.sin(Math.PI*Math.min(1,t*1.15))*.34;
+      const myPt=[me[0]+(foe[0]-me[0])*close,me[1],me[2]+(foe[2]-me[2])*close];
+      board.token(index,myPt,myStart.scale);
       board.pose(index,'fight',t,myYaw);
       for(const other of rivals) {
-        const pt=board.positionFor(leg.end,other).point;
+        const start=board.positionFor(leg.end,other);
+        const pt=start.point;
+        const foePt=[pt[0]+(me[0]-pt[0])*close,pt[1],pt[2]+(me[2]-pt[2])*close];
+        board.token(other,foePt,start.scale);
         board.pose(other,'fight',t,Math.atan2(me[0]-pt[0],me[2]-pt[2]));
       }
+      if(emoteStage===0&&t>=.36) {
+        emoteStage=1;
+        board.emote?.(mid,'💥',time(fast?800:1100));
+      } else if(emoteStage===1&&t>=.70) {
+        emoteStage=2;
+        board.emote?.(mid,'🥊',time(fast?700:950));
+      }
       if(t>=nextSpark&&t<.9) {
-        board.spray(mid,'#f7dcaa',5);
-        nextSpark+=.28;
+        board.spray(mid,'#f7dcaa',6);
+        nextSpark+=.26;
       }
     });
     if(!signal.aborted) {
@@ -275,6 +296,9 @@ function playBeat(duration,signal,draw) {
 }
 async function victory(index,signal) {
   turns.touch();
+  match.players.forEach((player,other)=>{
+    board.emote?.(board.positionFor(player.position,other).point,index===other?'🏆':'😢',time(fast?900:1500));
+  });
   await playBeat(fast?630:1220,signal,t=>{
     match.players.forEach((_,other)=>{
       board.pose(other,index===other?'win':'sulk',index===other?t**1.25:t);

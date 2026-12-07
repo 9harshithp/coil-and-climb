@@ -117,6 +117,9 @@ export function connectBuilder(onUse) {
     layout={...layout,ladders:{},slides:{},springs:[],specials:{}};
     selected=null;render();
   });
+  byId('builder-reset')?.addEventListener('click',()=>{
+    reset(base.value);
+  });
   share.addEventListener('click',async()=>{
     const url=new URL(window.location.origin);
     url.pathname=window.location.pathname;
