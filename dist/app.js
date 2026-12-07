@@ -200,7 +200,7 @@ function moveDescription(result,style) {
     overshoot:'An exact roll is needed to finish.',move:`Moved to square ${result.end}.`,win:'Reached square 100.',
   })[result.kind];
 }
-async function moveLeg(leg,index,style,signal) {
+async function moveLeg(leg,index,style,signal,livePositions) {
   for(let square=leg.from+1;square<=leg.landing;square++) {
     turns.touch();
     const duration=stepDuration(fast,match.players[index].color);
@@ -219,11 +219,48 @@ async function moveLeg(leg,index,style,signal) {
           if(other!==index) board.pose(other,leg.kind==='slide'?'cheer':'sulk',t);
         });
       }});
-    if(!signal.aborted&&dramatic) board.focus(0);
+    if(!signal.aborted&&dramatic) {
+      await playBeat(time(fast?350:750),signal,t=>{
+        board.pose(index,leg.kind==='slide'?'sulk':'cheer',t);
+        match.players.forEach((_,other)=>{
+          if(other!==index) board.pose(other,leg.kind==='slide'?'cheer':'sulk',t);
+        });
+      });
+      board.focus(0);
+    }
+  }
+  if(signal.aborted)return;
+  if(livePositions) livePositions[index]=leg.end;
+  const rivals=livePositions?livePositions.map((pos,other)=>other!==index&&pos===leg.end&&leg.end>0&&leg.end<FINISH?other:-1).filter(other=>other>=0):[];
+  if(rivals.length&&!skip()) {
+    turns.touch();
+    const me=board.positionFor(leg.end,index).point;
+    const foe=board.positionFor(leg.end,rivals[0]).point;
+    const myYaw=Math.atan2(foe[0]-me[0],foe[2]-me[2]);
+    const mid=[(me[0]+foe[0])/2,.34,(me[2]+foe[2])/2];
+    if(cinematic) board.focus(leg.end,.7);
+    let nextSpark=.2;
+    effect('footfall');
+    await playBeat(time(fast?1200:2500),signal,t=>{
+      turns.touch();
+      board.pose(index,'fight',t,myYaw);
+      for(const other of rivals) {
+        const pt=board.positionFor(leg.end,other).point;
+        board.pose(other,'fight',t,Math.atan2(me[0]-pt[0],me[2]-pt[2]));
+      }
+      if(t>=nextSpark&&t<.9) {
+        board.spray(mid,'#f7dcaa',5);
+        nextSpark+=.28;
+      }
+    });
+    if(!signal.aborted) {
+      board.focus(0);
+      board.sync(livePositions.map((position,slot)=>({...match.players[slot],position})));
+    }
   }
 }
 function playBeat(duration,signal,draw) {
-  if(skip()||signal.aborted) return Promise.resolve();
+  if(skip()||signal.aborted||!duration) return Promise.resolve();
   const started=performance.now();
   return new Promise(resolve=>{
     function frame(now) {
@@ -310,8 +347,9 @@ async function presentTransition(next,{showDice=true,animate=true}={}) {
       if(signal.aborted)return;
       board.focus(0);
     }
+    const livePositions=previous.players.map(player=>player.position);
     for(const leg of event.legs) {
-      await moveLeg(leg,event.index,style,signal);
+      await moveLeg(leg,event.index,style,signal,livePositions);
       if(signal.aborted)return;
       addLog(moveDescription(leg,style));
     }
