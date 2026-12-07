@@ -11,7 +11,13 @@ export class RoomStore extends DurableObject {
           key TEXT PRIMARY KEY,
           value TEXT NOT NULL,
           etag TEXT NOT NULL
-        )
+        );
+        CREATE TABLE IF NOT EXISTS daily_scores (
+          date TEXT NOT NULL,
+          name TEXT NOT NULL,
+          rolls INTEGER NOT NULL,
+          at INTEGER NOT NULL
+        );
       `);
     });
   }
@@ -30,6 +36,21 @@ export class RoomStore extends DurableObject {
     const etag=crypto.randomUUID();
     this.ctx.storage.sql.exec('INSERT OR REPLACE INTO rooms (key, value, etag) VALUES (?, ?, ?)',key,value,etag);
     return {etag};
+  }
+
+  async getDaily(date) {
+    return this.ctx.storage.sql.exec(
+      'SELECT name, rolls, at FROM daily_scores WHERE date = ? ORDER BY rolls ASC, at ASC LIMIT 10',
+      date
+    ).toArray();
+  }
+
+  async addDaily(date,name,rolls) {
+    this.ctx.storage.sql.exec(
+      'INSERT INTO daily_scores (date, name, rolls, at) VALUES (?, ?, ?, ?)',
+      date,name,rolls,Date.now()
+    );
+    return this.getDaily(date);
   }
 }
 
@@ -59,6 +80,26 @@ export default {
       });
     }
     if(url.pathname==='/api/rooms'||url.pathname.startsWith('/api/rooms/')) return handleRooms(request,createRoomStorage(env.ROOMS));
+    if(url.pathname==='/api/daily') {
+      if(!env.ROOMS) return Response.json({error:'Leaderboard unavailable.'},{status:503});
+      const board=env.ROOMS.getByName('daily-leaderboard');
+      if(request.method==='GET') {
+        const date=url.searchParams.get('date')||new Date().toISOString().slice(0,10);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return Response.json({error:'Invalid date.'},{status:400});
+        return Response.json({date,entries:await board.getDaily(date)},{headers:{'cache-control':'no-store'}});
+      }
+      if(request.method==='POST') {
+        const data=await request.json().catch(()=>null);
+        const date=typeof data?.date==='string'?data.date:'';
+        const name=typeof data?.name==='string'?data.name.trim().replace(/\s+/g,' ').slice(0,20):'';
+        const rolls=Number(data?.rolls);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!name||!Number.isInteger(rolls)||rolls<1||rolls>500) {
+          return Response.json({error:'Invalid score.'},{status:400});
+        }
+        return Response.json({date,entries:await board.addDaily(date,name,rolls)},{status:201,headers:{'cache-control':'no-store'}});
+      }
+      return new Response('Method not allowed',{status:405});
+    }
     if(request.method!=='GET'&&request.method!=='HEAD') return new Response('Method not allowed',{status:405});
     const asset=assets[url.pathname==='/'?'/index.html':url.pathname];
     if(!asset||!Array.isArray(asset)) return new Response('Not found',{status:404});

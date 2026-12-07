@@ -7,6 +7,7 @@ const reconnectWindow=30_000;
 const heartbeat=12_000;
 const lifetime=86_400_000;
 const roomModes=['classic','chutes','switchback','expedition','party'];
+const roomEmotes=['😄','👏','😱','🥊','🔥'];
 const roomJson=(body,status=200)=>Response.json(body,{status,headers:{'cache-control':'no-store'}});
 const fail=(message,status)=>roomJson({error:message},status);
 const roomKey=code=>'room/'+code;
@@ -16,10 +17,13 @@ const disconnected=(seat,now)=>!seat.bot&&now-seat.seen>reconnectWindow;
 
 function view(room,index,token) {
   const now=Date.now();
+  const activeSeat=room.game&&room.game.phase!=='won'?room.seats[room.game.active]:null;
+  const awayIn=activeSeat&&!activeSeat.bot?Math.max(0,Math.ceil((reconnectWindow-(now-activeSeat.seen))/1000)):null;
+  const emote=room.emote&&now-room.emote.at<8000?room.emote:null;
   return {
     code:room.code,index,token,host:index===0,revision:room.revision,mode:room.mode,board:room.board,
     seats:room.seats.map(seat=>seat&&{name:seat.name,bot:seat.bot,away:disconnected(seat,now),color:seat.color}),
-    state:room.game,
+    state:room.game,awayIn,emote,
   };
 }
 function nextBot(room,now) {
@@ -86,12 +90,19 @@ export async function handleRooms(request,bucket) {
     if(now-seat.seen>=heartbeat||data.action==='join') {
       seat.seen=now;changed=true;
     }
-    if(data.action==='start') {
-      if(index!==0||room.game) return fail('Only the host can start a waiting room.',409);
+    if(data.action==='start'||data.action==='rematch') {
+      if(index!==0||(data.action==='start'&&room.game)||(data.action==='rematch'&&room.game?.phase!=='won')) {
+        return fail('Only the host can start or rematch.',409);
+      }
       room.seats=room.seats.map((existing,i)=>existing??{name:`Bot ${i+1}`,bot:true,color:i,seen:now});
       const players=room.seats.map(({name,color,bot})=>({name,color,type:bot?'cpu':'human'}));
       room.game=newMatch(room.mode,room.board,players);
+      room.emote=null;
       room.revision++;changed=true;
+    } else if(data.action==='emote') {
+      if(!roomEmotes.includes(data.emoji)) return fail('Choose a valid emote.',400);
+      room.emote={id:crypto.randomUUID(),index,emoji:data.emoji,at:now};
+      changed=true;
     } else if(data.action==='roll'||data.action==='choice') {
       if(!room.game||room.game.active!==index||room.revision!==data.revision) return fail('The turn changed. Wait for the room to sync.',409);
       const next=data.action==='roll' && room.game.phase==='ready' ? playTurn(room.game,randomDie())

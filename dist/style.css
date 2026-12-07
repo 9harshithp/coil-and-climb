@@ -279,6 +279,11 @@ dialog input,dialog textarea{width:100%;min-width:0;padding:7px 8px;border:1px s
 .volcanic-atmosphere { pointer-events:none; }
 
 .skip-moment { width:100%; margin-top:7px; }
+.emote-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:9px; }
+.emote-btn { flex:1; min-height:36px; border:1px solid #48614e; border-radius:9px; background:#1c352d; font-size:17px; line-height:1; padding:4px 0; transition:transform .12s ease, background .12s ease; }
+.emote-btn:hover:not(:disabled) { background:#2d5143; transform:translateY(-1px); }
+.emote-btn:active:not(:disabled) { transform:scale(.94); }
+.daily-board { margin:8px 0 12px; font-size:13px; line-height:1.45; }
 .victory-dialog { width:min(440px,calc(100% - 27px)); text-align:center; }
 .victory-dialog .dialog-heading { margin-bottom:5px; }
 .victory-portrait { position:relative; height:225px; overflow:hidden; border-radius:12px; background:#182e27; }

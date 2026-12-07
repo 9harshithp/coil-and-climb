@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile, copyFile, rm } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
-const textPaths=(await readdir('dist')).filter(path=>/^[\w-]+\.(html|js|css)$/.test(path));
+const textPaths=(await readdir('dist')).filter(path=>/^[\w-]+\.(html|js|css|json|svg)$/.test(path));
 const audioPaths=(await readdir('dist/audio')).filter(path=>/^[a-z-]+\.mp3$/.test(path)).map(path=>'audio/'+path);
 const paths=[...textPaths,'vendor/three.js','vendor/LICENSE',...audioPaths];
 
@@ -18,7 +18,7 @@ if(process.argv.includes('--static')) {
     } else await copyFile('dist/'+path,target);
   }
 } else {
-  const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',mp3:'audio/mpeg'};
+  const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/manifest+json; charset=utf-8',svg:'image/svg+xml',mp3:'audio/mpeg'};
   const assets={};
   for(const path of paths) {
     const extension=path.split('.').at(-1);

@@ -75,8 +75,9 @@ function updateControls() {
   const control=hasControl();
   ui['turn-count'].textContent=`Turn ${String(isWon?match.turn-1:match.turn).padStart(2,'0')}`;
   ui['turn-title'].textContent=isWon ? (winner.name==='You'?'You win!':`${winner.name} wins!`) : `${displayName(player)} turn`;
+  const awaySuffix=remote&&!control&&!isWon&&roomClient.room?.awayIn!=null?` · Bot in ${roomClient.room.awayIn}s`:'';
   ui['turn-hint'].hidden=!busy&&!match.pending&&control&&!isWon;
-  ui['turn-hint'].textContent=busy ? 'Pieces in motion…' : match.pending?.choice.prompt ?? (isWon?'Reached square 100.':!control?'Waiting for the next roll.':'Roll to get moving.');
+  ui['turn-hint'].textContent=busy ? 'Pieces in motion…' : match.pending?.choice.prompt ?? (isWon?'Reached square 100.':!control?`Waiting for the next roll.${awaySuffix}`:'Roll to get moving.');
   ui.speed.disabled=busy;
   byId('skip-moment').hidden=!busy||skipMoment||reducedMotion.matches;
   ui.roll.disabled=busy||(isWon ? remote : match.phase!=='ready'||!control);
@@ -247,7 +248,7 @@ async function moveLeg(leg,index,style,signal,livePositions) {
     const mid=[(me[0]+foe[0])/2,.34,(me[2]+foe[2])/2];
     if(cinematic) board.focus(leg.end,.85);
     let nextSpark=.18, emoteStage=0;
-    effect('footfall');
+    effect('clash');
     board.emote?.(mid,'⚔️',time(fast?900:1200));
     await playBeat(time(fast?1350:2600),signal,t=>{
       turns.touch();
@@ -275,7 +276,7 @@ async function moveLeg(leg,index,style,signal,livePositions) {
       }
       if(t>=nextSpark&&t<.9) {
         board.spray(mid,'#ffd87a',8);
-        effect('footfall');
+        effect('clash');
         nextSpark+=.24;
       }
     });
@@ -325,7 +326,7 @@ async function victory(index,signal) {
     } else if(t<.74) {
       if(!kicked) {
         kicked=true;
-        effect('footfall');
+        effect('clash');
         board.spray([tx,.36,tz],'#ffd87a',18);
         board.emote?.(throne.point,'💥',time(fast?800:1100));
         for(const {other,ring} of losers) board.emote?.(ring,'😵',time(fast?900:1300));
@@ -362,13 +363,37 @@ async function victory(index,signal) {
     board.sync(match.players);
   }
 }
+function recordStats(state) {
+  let stats={played:0,wins:0};
+  try { stats=JSON.parse(localStorage.getItem('coil-stats'))||stats; } catch {}
+  stats.played=(stats.played||0)+1;
+  const winner=state.players[state.winner];
+  if(remote ? state.winner===roomClient.room?.index : winner?.type==='human') stats.wins=(stats.wins||0)+1;
+  try { localStorage.setItem('coil-stats',JSON.stringify(stats)); } catch {}
+  return stats;
+}
+async function syncDailyLeaderboard(state,boardNode) {
+  boardNode.hidden=true;
+  if(state.mode!=='daily'||document.documentElement.dataset.online==='off') return;
+  const rolls=state.turn-1;
+  const name=(state.players[0]?.name==='You'?'Explorer':state.players[0]?.name)||'Explorer';
+  try {
+    const res=await fetch('/api/daily',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({date:state.date,name,rolls})});
+    const data=await res.json().catch(()=>null);
+    if(!res.ok||!data?.entries?.length) return;
+    boardNode.textContent=`Daily Top ${Math.min(5,data.entries.length)} (${state.date}): `+data.entries.slice(0,5).map((e,i)=>`#${i+1} ${e.name} (${e.rolls})`).join(' · ');
+    boardNode.hidden=false;
+  } catch {}
+}
 function openVictory() {
   const dialog=byId('victory');
   const winner=match.players[match.winner];
+  const stats=recordStats(match);
   byId('victory-title').textContent=winner.name==='You'?'You win!':`${winner.name} wins!`;
-  byId('victory-result').textContent=`Reached square 100 · ${match.turn-1} ${match.turn===2?'turn':'turns'}`;
+  byId('victory-result').textContent=`Reached square 100 · ${match.turn-1} ${match.turn===2?'turn':'turns'} · Record: ${stats.wins}W / ${stats.played}G`;
+  void syncDailyLeaderboard(match,byId('daily-board'));
   const again=byId('victory-again');
-  again.hidden=remote;
+  again.hidden=remote&&!roomClient.room?.host;
   again.textContent=match.mode==='cup'&&match.round<2?'Next board':'Play again';
   dialog.showModal();
   board.figure(winner.color,byId('victory-figure'))(.34);
@@ -618,7 +643,17 @@ byId('skip-moment').addEventListener('click',()=>{
 });
 byId('victory-again').addEventListener('click',()=>{
   byId('victory').close();
+  if(remote) { roomClient.rematch(); return; }
   rollAction();
+});
+byId('emote-bar')?.addEventListener('click',event=>{
+  const btn=event.target.closest('[data-emote]');
+  if(!btn||!match) return;
+  const emoji=btn.dataset.emote;
+  if(remote) { void roomClient.emote(emoji); return; }
+  const idx=match.players[match.active]?.type==='human'?match.active:Math.max(0,match.players.findIndex(p=>p.type==='human'));
+  const player=match.players[idx];
+  if(player) board.emote?.(board.positionFor(player.position,idx).point,emoji,1400);
 });
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.code !== 'Space' || event.repeat || document.querySelector('dialog[open]')
@@ -671,16 +706,27 @@ ui.sound.addEventListener('click', () => {
 });
 
 ui.game.append(ui.setup,ui.rules,byId('builder'),byId('online'),byId('victory'),audioSettings);
+let lastEmoteId='', lastTurnActive=-1;
 roomClient=connectRooms({
   async onUpdate(room,previous) {
     if(!room.state) return;
-    if(!previous?.state||!remote) {
+    if(room.emote&&room.emote.id!==lastEmoteId) {
+      lastEmoteId=room.emote.id;
+      const p=room.state.players[room.emote.index];
+      if(p) board.emote?.(board.positionFor(p.position,room.emote.index).point,room.emote.emoji,1400);
+    }
+    if(!previous?.state||!remote||(previous.state.phase==='won'&&room.state.phase==='ready'&&room.state.turn===1)) {
+      const vic=byId('victory');
+      if(vic?.open) vic.close();
+      lastTurnActive=room.state.active;
       loadMatch(room.state,true);
     } else if(room.revision!==previous.revision) {
       await transition(room.state,{
         showDice:!previous.state.pending,
         animate:room.revision===previous.revision+1,
       });
+      if(room.state.phase==='ready'&&room.state.active===room.index&&lastTurnActive!==room.state.active) effect('turn');
+      lastTurnActive=room.state.active;
     } else if(!busy) updateControls();
   },
   onLeave(){if(remote)initialize('classic',defaults(2));else scheduleComputer();},
@@ -708,3 +754,4 @@ ui['rules-open'].disabled = false;
 ui.speed.disabled = false;
 if(location.hash.startsWith('#board='))openBuilder();
 if(document.documentElement.dataset.online!=='off') await roomClient.restore();
+if(location.protocol.startsWith('http')&&'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});

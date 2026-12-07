@@ -98,8 +98,32 @@ export function audioVisibility(hidden) {
 }
 
 export function effect(kind,detail=0) {
+  if(!enabled||!audio||document.hidden) return;
+  if(kind==='clash'||kind==='turn') {
+    const now=audio.currentTime;
+    const osc=audio.createOscillator();
+    const gain=audio.createGain();
+    if(kind==='clash') {
+      osc.type='triangle';
+      osc.frequency.setValueAtTime(190,now);
+      osc.frequency.exponentialRampToValueAtTime(52,now+.13);
+      gain.gain.setValueAtTime(.55,now);
+      gain.gain.exponentialRampToValueAtTime(.001,now+.14);
+      osc.connect(gain).connect(bus.effects);
+      osc.start(now);osc.stop(now+.15);
+    } else {
+      osc.type='sine';
+      osc.frequency.setValueAtTime(587.33,now);
+      osc.frequency.setValueAtTime(880,now+.08);
+      gain.gain.setValueAtTime(.22,now);
+      gain.gain.exponentialRampToValueAtTime(.001,now+.24);
+      osc.connect(gain).connect(bus.effects);
+      osc.start(now);osc.stop(now+.25);
+    }
+    return;
+  }
   const file=EFFECTS[kind];
-  if(!file||!enabled||!audio||document.hidden) return;
+  if(!file) return;
   const version=loopVersion;
   void load(file).then(buffer=>{
     if(!buffer||!enabled||document.hidden||version!==loopVersion) return;

@@ -158,6 +158,8 @@ export function connectRooms({onUpdate,onLeave}) {
     open(){if(!dialog.open) dialog.showModal();render();},
     roll:()=>actions('roll'),
     choice:value=>actions('choice',{value}),
+    rematch:()=>actions('rematch'),
+    emote:emoji=>actions('emote',{emoji}),
     get room(){return room;},
     async restore(){
       const requested=new URLSearchParams(window.location.search).get('room');

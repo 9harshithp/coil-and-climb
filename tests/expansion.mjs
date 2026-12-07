@@ -163,4 +163,12 @@ test('custom board rooms validate, save, and restore layout across guest join an
   assert.equal(rejoin.code,200);
   assert.deepEqual(rejoin.body.board,host.body.board);
   assert.deepEqual(rejoin.body.state.board,host.body.board);
+
+  const badEmote=await request(path,{action:'emote',token:guest.body.token,emoji:'invalid'});
+  assert.equal(badEmote.code,400);
+  const okEmote=await request(path,{action:'emote',token:guest.body.token,emoji:'🔥'});
+  assert.equal(okEmote.code,200);
+  assert.equal(okEmote.body.emote.emoji,'🔥');
+  assert.equal(okEmote.body.emote.index,1);
+  assert.equal(typeof okEmote.body.awayIn,'number');
 });

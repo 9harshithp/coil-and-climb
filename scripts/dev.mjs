@@ -20,7 +20,7 @@ const bucket={
     return {etag};
   },
 };
-const types={js:'text/javascript',html:'text/html',css:'text/css',mp3:'audio/mpeg'};
+const types={js:'text/javascript',html:'text/html',css:'text/css',json:'application/manifest+json',svg:'image/svg+xml',mp3:'audio/mpeg'};
 const server=createServer(async(req,res)=>{
   try {
     const origin='http://'+req.headers.host;
@@ -41,7 +41,7 @@ const server=createServer(async(req,res)=>{
     }
     if(req.method!=='GET'&&req.method!=='HEAD') {res.writeHead(405).end();return;}
     const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
-    if(path!=='vendor/LICENSE'&&!/^(vendor\/)?[\w-]+\.(html|css|js)$/.test(path)&&!/^audio\/[a-z-]+\.mp3$/.test(path)) {res.writeHead(404).end();return;}
+    if(path!=='vendor/LICENSE'&&!/^(vendor\/)?[\w-]+\.(html|css|js|json|svg)$/.test(path)&&!/^audio\/[a-z-]+\.mp3$/.test(path)) {res.writeHead(404).end();return;}
     const file=await readFile(join('dist',path)).catch(()=>null);
     if(!file){res.writeHead(404).end();return;}
     res.writeHead(200,{'Content-Type':types[path.split('.').at(-1)]??'text/plain; charset=utf-8','X-Content-Type-Options':'nosniff','Cache-Control':path.startsWith('audio/')?'public, max-age=3600':'no-store'}).end(req.method==='HEAD'?undefined:file);
