@@ -21,7 +21,7 @@ export function rainforestSnakePoint(from,to,t) {
   const [endX,endZ]=squareCenter(to);
   if(t===0)return new Vector3(x,.73,z);
   if(t===1)return new Vector3(endX,.045,endZ);
-  const [amplitude,frequency,phase,lift]=profiles[from];
+  const [amplitude,frequency,phase,lift]=profiles[from]??[.43,2.4,.10,.22];
   const dx=endX-x,dz=endZ-z,length=Math.hypot(dx,dz);
   const arc=Math.sin(Math.PI*t);
   const wave=amplitude*arc*Math.sin(Math.PI*frequency*t+phase);

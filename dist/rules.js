@@ -1,6 +1,6 @@
 export const FINISH = 100;
-export const LADDERS = {2:22,6:26,10:30,40:60,45:66,61:82,72:92};
-export const SLIDES = {24:4,33:13,58:38,68:48,70:50,84:63,95:74};
+export const LADDERS = {2:22,6:26,10:30,40:60,61:82};
+export const SLIDES = {24:4,33:13,49:32,56:34,58:38,68:48,70:50,84:63,85:66,92:69,95:74};
 export const SPRINGS = [25,36,57,88];
 export const MODES = {
   classic:'Classic', chutes:'Chutes', switchback:'Switchback', expedition:'Expedition', party:'Party',
@@ -19,7 +19,7 @@ const reflect = entries => Object.fromEntries(Object.entries(entries).map(([star
 export const BOARDS = {
   jungle:{id:'jungle',name:'Rainforest',theme:'jungle',ladders:LADDERS,slides:SLIDES,springs:SPRINGS,specials:{25:'shortcut',36:'swap',57:'split',88:'shortcut'}},
   snow:{id:'snow',name:'Snow Fortress',theme:'snow',slideStyle:'chutes',ladders:reflect(Object.fromEntries(Object.entries(LADDERS).filter(([square])=>square!=='10'))),slides:reflect(SLIDES),springs:[28,35,54,83],specials:{28:'shortcut',35:'swap',54:'split',83:'shortcut'}},
-  lava:{id:'lava',name:'Volcanic Temple',theme:'lava',ladders:{2:22,5:26,10:30,40:60,46:67,61:82,72:92},slides:{24:4,34:9,58:38,68:48,70:50,84:63,95:76},springs:SPRINGS,specials:{25:'split',36:'shortcut',57:'swap',88:'shortcut'}},
+  lava:{id:'lava',name:'Volcanic Temple',theme:'lava',ladders:{2:22,5:26,10:30,40:60,61:82},slides:{24:4,34:9,49:29,58:38,65:45,68:48,70:50,84:63,87:66,92:69,95:76},springs:SPRINGS,specials:{25:'split',36:'shortcut',57:'swap',88:'shortcut'}},
 };
 export const getBoard = board => typeof board === 'string' ? (BOARDS[board] ?? BOARDS.jungle) : (board ?? BOARDS.jungle);
 export const slideStyle = (board,mode) => mode === 'chutes' || getBoard(board).slideStyle === 'chutes' ? 'chutes' : 'classic';
