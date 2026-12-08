@@ -10,9 +10,12 @@ export function connectRooms({onUpdate,onLeave}) {
   const copy=node('room-invite');
   const copyLabel=node('room-invite-label');
 
+  const apiBase=document.documentElement.dataset.api||'';
+  const apiUrl=path=>apiBase+path;
+
   function connectSocket() {
     if(socket||!('WebSocket' in window)) return;
-    const endpoint=new URL('/ws',window.location.origin);
+    const endpoint=new URL('/ws',apiBase||window.location.origin);
     endpoint.protocol=endpoint.protocol==='https:'?'wss:':'ws:';
     let connection;
     try { connection=new WebSocket(endpoint); } catch { return; }
@@ -72,7 +75,7 @@ export function connectRooms({onUpdate,onLeave}) {
     try {
       const wsReply=payload.action==='poll'?await socketPoll(room.code,payload):null;
       if(epoch!==currentEpoch) return false;
-      const result=wsReply?{status:wsReply.status,ok:wsReply.status===200,json:async()=>wsReply.body}:await fetch(endpoint,{
+      const result=wsReply?{status:wsReply.status,ok:wsReply.status===200,json:async()=>wsReply.body}:await fetch(apiUrl(endpoint),{
         method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(9000),
       });
       const next=await result.json().catch(()=>null);

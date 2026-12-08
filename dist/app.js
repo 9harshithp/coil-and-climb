@@ -379,8 +379,9 @@ async function syncDailyLeaderboard(state,boardNode) {
   if(state.mode!=='daily'||document.documentElement.dataset.online==='off') return;
   const rolls=state.turn-1;
   const name=(state.players[0]?.name==='You'?'Explorer':state.players[0]?.name)||'Explorer';
+  const apiBase=document.documentElement.dataset.api||'';
   try {
-    const res=await fetch('/api/daily',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({date:state.date,name,rolls})});
+    const res=await fetch(apiBase+'/api/daily',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({date:state.date,name,rolls})});
     const data=await res.json().catch(()=>null);
     if(!res.ok||!data?.entries?.length) return;
     boardNode.textContent=`Daily Top ${Math.min(5,data.entries.length)} (${state.date}): `+data.entries.slice(0,5).map((e,i)=>`#${i+1} ${e.name} (${e.rolls})`).join(' · ');

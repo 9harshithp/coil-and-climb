@@ -12,8 +12,7 @@ if(process.argv.includes('--static')) {
     await mkdir(dirname(target),{recursive:true});
     if(path==='index.html') {
       const html=(await readFile('dist/index.html','utf8'))
-        .replace('<html ', '<html data-online="off" ')
-        .replace('id="online-open"', 'id="online-open" hidden');
+        .replace('<html ', '<html data-api="https://coil-and-climb-preview.coil-and-climb.workers.dev" ');
       await writeFile(target,html);
     } else await copyFile('dist/'+path,target);
   }
