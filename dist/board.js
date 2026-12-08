@@ -33,7 +33,7 @@ function createHardwareRenderer(canvas, context, quality, softGpu = false) {
   const maxDpr=softGpu?1:(quality==='high'?1.5:1);
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxDpr));
   renderer.setClearColor('#142d29');
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !softGpu;
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene();
   // The vendored renderer consumes this linear-fog descriptor through its
@@ -80,7 +80,7 @@ function createHardwareRenderer(canvas, context, quality, softGpu = false) {
       sun.shadow.radius=models.rainforest?3.4:3;
       sun.shadow.normalBias=models.rainforest?.012:.02;
       bounce.intensity=models.rainforest?.72:.47;
-      if(models.rainforest&&!reflection)reflection=forestReflection();
+      if(models.rainforest&&!reflection&&!softGpu)reflection=forestReflection();
       scene.environment=models.rainforest?reflection:null;
       scene.environmentIntensity=models.rainforest?.35:1;
       scene.fog=models.rainforest?mist:models.winter?winterMist:models.volcanic?volcanicMist:null;
@@ -122,7 +122,7 @@ export async function createBoard(host,initialQuality='high') {
   const rendererReport=document.getElementById('renderer-report');
   const canvas=document.createElement('canvas');
   const {context,facts,release}=openWebGL2(canvas);
-  const softGpu=/swiftshader|llvmpipe|software/i.test(facts.renderer||'');
+  const softGpu=/swiftshader|llvmpipe|software/i.test(facts.adapter||'');
   let hardware=false;
   let renderer;
   if(context) {
