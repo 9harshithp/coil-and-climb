@@ -16,6 +16,7 @@ if(process.argv.includes('--static')) {
       await writeFile(target,html);
     } else await copyFile('dist/'+path,target);
   }
+  await writeFile('static/_headers',`/vendor/*\n  Cache-Control: public, max-age=604800, immutable\n/audio/*\n  Cache-Control: public, max-age=604800, immutable\n/*.js\n  Cache-Control: public, max-age=3600\n/*.css\n  Cache-Control: public, max-age=3600\n`);
 } else {
   const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/manifest+json; charset=utf-8',svg:'image/svg+xml',mp3:'audio/mpeg'};
   const assets={};

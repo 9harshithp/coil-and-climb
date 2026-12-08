@@ -22,7 +22,7 @@ const MAX_ZOOM=1.65;
 const ease = t => t * t * (3 - 2 * t);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-function createHardwareRenderer(canvas, context, quality) {
+function createHardwareRenderer(canvas, context, quality, softGpu = false) {
   const renderer = new T.WebGLRenderer({canvas,context});
   let shaderFailure='';
   renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
@@ -30,7 +30,8 @@ function createHardwareRenderer(canvas, context, quality) {
       .filter(Boolean).join(' · ') || 'A WebGL2 shader failed to compile or link.';
   };
   renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,quality==='high'?1.5:1));
+  const maxDpr=softGpu?1:(quality==='high'?1.5:1);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxDpr));
   renderer.setClearColor('#142d29');
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -46,7 +47,8 @@ function createHardwareRenderer(canvas, context, quality) {
   const sun = new T.DirectionalLight('#fff3d6',2.30);
   sun.position.set(...LIGHT).multiplyScalar(18);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(quality==='high'?1536:768,quality==='high'?1536:768);
+  const shadowDim=softGpu?512:(quality==='high'?1024:768);
+  sun.shadow.mapSize.set(shadowDim,shadowDim);
   Object.assign(sun.shadow.camera,{left:-8.5,right:8.5,top:8.5,bottom:-8.5,near:.05,far:40});
   sun.shadow.bias = -.00028;
   sun.shadow.normalBias = .02;
@@ -62,8 +64,8 @@ function createHardwareRenderer(canvas, context, quality) {
     dispose(){renderer.dispose();reflection?.dispose();},
     resize(width,height) { renderer.setSize(width,height,false); },
     quality(value) {
-      renderer.setPixelRatio(Math.min(devicePixelRatio||1,value==='high'?1.5:1));
-      const size=value==='high'?1536:768;
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,softGpu?1:(value==='high'?1.5:1)));
+      const size=softGpu?512:(value==='high'?1024:768);
       if(sun.shadow.mapSize.x===size) return;
       sun.shadow.map?.dispose();
       sun.shadow.map=null;
@@ -120,11 +122,12 @@ export async function createBoard(host,initialQuality='high') {
   const rendererReport=document.getElementById('renderer-report');
   const canvas=document.createElement('canvas');
   const {context,facts,release}=openWebGL2(canvas);
+  const softGpu=/swiftshader|llvmpipe|software/i.test(facts.renderer||'');
   let hardware=false;
   let renderer;
   if(context) {
     try {
-      renderer=createHardwareRenderer(canvas,context,quality);
+      renderer=createHardwareRenderer(canvas,context,quality,softGpu);
       hardware=true;
     } catch(error) {
       facts.status='WebGL2 setup failed';
@@ -229,7 +232,7 @@ export async function createBoard(host,initialQuality='high') {
     if (targetZoom > 1.02) setZoomTarget(1, 0, 0);
     else setZoomTarget(MAX_ZOOM, targetPanX, targetPanZ);
   });
-  let spotlight=null, focused=0, environment=true, ambientTimer=0, jungle=true, activeIndex=0;
+  let spotlight=null, focused=0, environment=true, ambientTimer=0, ambientStart=0, jungle=true, activeIndex=0;
   let lastFollowFrame=0, followBlocked=false;
   const marker=document.createElement('div');
   marker.className='tile-focus';
@@ -243,9 +246,11 @@ export async function createBoard(host,initialQuality='high') {
     snowfall(camera,width,height,time,models.winter&&visible);
     volcanicAtmosphere(camera,width,height,time,models.volcanic&&visible);
   }
-  function ambient() {
+  function ambient(delay=0) {
     clearInterval(ambientTimer);
-    if(!document.hidden&&!motion.matches) {
+    clearTimeout(ambientStart);
+    if(document.hidden||motion.matches) return;
+    const start=()=>{
       ambientTimer=setInterval(()=>{
         if(document.hidden || !initialized) return;
         const time = performance.now();
@@ -255,8 +260,10 @@ export async function createBoard(host,initialQuality='high') {
         const spray=models.updateSpray(time);
         if (scenery||spray) atmosphereChanged = true;
         if (idle||scenery||spray) queue();
-      },hardware?(quality==='high'?33:58):(quality==='high'?83:119));
-    }
+      },softGpu?220:(hardware?(quality==='high'?85:115):(quality==='high'?115:150)));
+    };
+    if(delay>0) ambientStart=setTimeout(start,delay);
+    else start();
   }
   motion.addEventListener('change',()=>{ambient();paintWeather(performance.now());});
   document.addEventListener('visibilitychange',()=>{
@@ -490,7 +497,7 @@ export async function createBoard(host,initialQuality='high') {
       quality=next;
       renderer.quality(quality);
       resize();
-      ambient();
+      ambient(initialized?0:1600);
     },
     reset(mode,players,layout) {
       animating=false; atmosphereChanged=true;
@@ -508,7 +515,7 @@ export async function createBoard(host,initialQuality='high') {
         azimuth=models.rainforest?SHOWCASE_AZIMUTH:ANGLE;
         elevation=models.rainforest?SHOWCASE_ELEVATION:ELEVATION;
       }
-      ambient();
+      ambient(initialized?0:1600);
       initialized = true;
       try {
         renderer.prepare(models);

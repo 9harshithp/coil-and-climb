@@ -751,6 +751,7 @@ try {
   if(saved==='low'||saved==='high') quality=saved;
 } catch {}
 qualitySelect.value=quality;
+await new Promise(resolve=>requestAnimationFrame(resolve));
 board = await createBoard(ui.board,quality);
 qualitySelect.addEventListener('change',()=>{
   board.quality(qualitySelect.value);
